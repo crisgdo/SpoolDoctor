@@ -148,6 +148,21 @@ Reset-Spooler -ComputerName 'SRV-PRINT-01' -AllowPrintServer -Credential $cred
   ```
 - **Por que IPs literais são bloqueados:** `-ComputerName` e a allow-list aceitam estritamente hostnames/FQDNs válidos (RFC 1123). Bloquear IPs garante vínculo inequívoco com a allow-list nominal, compatibilidade padrão com autenticação Kerberos no WinRM e rastreabilidade clara por hostname em confirmações e logs.
 
+#### Configuração rápida em redes Workgroup (2 comandos)
+
+Para preparar máquinas em rede sem Active Directory (Workgroup), utilize os dois scripts auxiliares de onboarding como Administrador:
+
+1. **No PC remoto (destino)** — habilita WinRM, abre a porta TCP `5985` na sub-rede local, configura `LocalAccountTokenFilterPolicy` e cria/atualiza a conta local `spooldoctor`:
+   ```powershell
+   .\scripts\Setup-SpoolDoctorTarget.ps1
+   # Para reverter: .\scripts\Setup-SpoolDoctorTarget.ps1 -Undo -RemoveUser -ResetTokenFilter
+   ```
+2. **No PC operador** — adiciona o hostname em `TrustedHosts` (sem sobrescrever entradas existentes), cadastra em `config/allowed-computers.txt` e valida a conexão com `Test-WSMan`:
+   ```powershell
+   .\scripts\Register-SpoolDoctorTarget.ps1 -ComputerName 'PC-FINANCEIRO-01'
+   # Servidor de impressão: -PrintServer | Para remover: -Remove
+   ```
+
 ### Proteções operacionais
 
 - **Isolamento de pasta e extensão:** todo caminho é normalizado (`GetFullPath`) para bloquear *path traversal* (`..\`) e garantir que somente arquivos `.SPL` e `.SHD` dentro de `%SystemRoot%\System32\spool\PRINTERS` possam ser removidos.
@@ -181,6 +196,9 @@ SpoolDoctor/
 │   └── Remote/                    # Validação de alvo, allow-list e despacho WinRM
 ├── ui/
 │   └── SpoolDoctorUI.ps1          # Interface WinForms (camada fina + UAC automático)
+├── scripts/
+│   ├── Setup-SpoolDoctorTarget.ps1    # Onboarding WinRM Workgroup no PC destino
+│   └── Register-SpoolDoctorTarget.ps1 # Registro em TrustedHosts e allow-list no operador
 ├── tests/                         # Suíte Pester 5+ (com Mocks e TestDrive:\)
 ├── .github/workflows/ci.yml       # Pipeline CI (windows-latest)
 ├── Iniciar.bat                    # Launcher da UI em uma linha
@@ -201,7 +219,7 @@ Execute os mesmos sensores do CI antes de qualquer commit:
 ```powershell
 Invoke-Pester -Path ./tests -CI
 
-$paths = @('./src', './ui') | Where-Object { Test-Path -Path $_ }
+$paths = @('./src', './ui', './scripts') | Where-Object { Test-Path -Path $_ }
 $issues = foreach ($path in $paths) {
     Invoke-ScriptAnalyzer -Path $path -Recurse -Severity Warning,Error
 }
