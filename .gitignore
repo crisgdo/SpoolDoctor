@@ -29,3 +29,6 @@ ehthumbs.db
 *.key
 *.xml.cred
 *.clixml
+
+# Artefatos portáteis gerados em build local
+dist/

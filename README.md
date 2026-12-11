@@ -157,6 +157,7 @@ Para preparar máquinas em rede sem Active Directory (Workgroup), utilize os doi
    .\scripts\Setup-SpoolDoctorTarget.ps1
    # Para reverter: .\scripts\Setup-SpoolDoctorTarget.ps1 -Undo -RemoveUser -ResetTokenFilter
    ```
+   > **Arquivo único portátil (AnyDesk / WhatsApp):** execute `.\scripts\Build-TargetSetupCmd.ps1` para gerar `dist\Configurar-PC-Remoto.cmd` (auto-eleva via UAC e extrai/executa o script de configuração com duplo clique).
 2. **No PC operador** — adiciona o hostname em `TrustedHosts` (sem sobrescrever entradas existentes), cadastra em `config/allowed-computers.txt` e valida a conexão com `Test-WSMan`:
    ```powershell
    .\scripts\Register-SpoolDoctorTarget.ps1 -ComputerName 'PC-FINANCEIRO-01'
@@ -198,7 +199,8 @@ SpoolDoctor/
 │   └── SpoolDoctorUI.ps1          # Interface WinForms (camada fina + UAC automático)
 ├── scripts/
 │   ├── Setup-SpoolDoctorTarget.ps1    # Onboarding WinRM Workgroup no PC destino
-│   └── Register-SpoolDoctorTarget.ps1 # Registro em TrustedHosts e allow-list no operador
+│   ├── Register-SpoolDoctorTarget.ps1 # Registro em TrustedHosts e allow-list no operador
+│   └── Build-TargetSetupCmd.ps1       # Gera dist/Configurar-PC-Remoto.cmd portátil (arquivo único)
 ├── tests/                         # Suíte Pester 5+ (com Mocks e TestDrive:\)
 ├── .github/workflows/ci.yml       # Pipeline CI (windows-latest)
 ├── Iniciar.bat                    # Launcher da UI em uma linha
