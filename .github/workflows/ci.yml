@@ -34,7 +34,7 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           Import-Module -Name PSScriptAnalyzer -Force
-          $paths = @('./src', './ui') | Where-Object { Test-Path -Path $_ }
+          $paths = @('./src', './ui', './scripts') | Where-Object { Test-Path -Path $_ }
           $issues = foreach ($path in $paths) {
               Invoke-ScriptAnalyzer -Path $path -Recurse -Severity Warning,Error
           }
